@@ -39,7 +39,7 @@ import { normalizeConfig } from './model'
 
         .hint {
             margin: 0;
-            color: var(--theme-text-muted-color, #64748b);
+            color: var(--theme-fg-less, #64748b);
             font-size: 13px;
         }
     `],

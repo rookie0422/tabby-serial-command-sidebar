@@ -8,3 +8,5 @@ dist/
 Thumbs.db
 .idea/
 .vscode/
+data/
+.understand-anything/

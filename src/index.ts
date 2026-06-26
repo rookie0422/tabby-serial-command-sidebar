@@ -1,12 +1,13 @@
 import { NgModule } from '@angular/core'
 import { CommonModule } from '@angular/common'
 import { FormsModule } from '@angular/forms'
-import TabbyCoreModule, { ConfigProvider } from 'tabby-core'
+import TabbyCoreModule, { ConfigProvider, ToolbarButtonProvider } from 'tabby-core'
 import { SettingsTabProvider } from 'tabby-settings'
 import { TerminalDecorator } from 'tabby-terminal'
 
 import { CommandWorkbenchConfigProvider } from './configProvider'
 import { CommandWorkbenchSettingsTabProvider } from './settingsTabProvider'
+import { CommandWorkbenchToolbarButtonProvider } from './toolbarButtonProvider'
 import { CommandWorkbenchSettingsTabComponent } from './settingsTab.component'
 import { CommandWorkbenchTerminalDecorator } from './terminalDecorator'
 
@@ -19,6 +20,7 @@ import { CommandWorkbenchTerminalDecorator } from './terminalDecorator'
     providers: [
         { provide: ConfigProvider, useClass: CommandWorkbenchConfigProvider, multi: true },
         { provide: SettingsTabProvider, useClass: CommandWorkbenchSettingsTabProvider, multi: true },
+        { provide: ToolbarButtonProvider, useClass: CommandWorkbenchToolbarButtonProvider, multi: true },
         { provide: TerminalDecorator, useClass: CommandWorkbenchTerminalDecorator, multi: true },
     ],
     declarations: [

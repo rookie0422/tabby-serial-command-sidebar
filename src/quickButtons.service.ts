@@ -23,6 +23,7 @@ import {
     SortProbe,
 } from './sortableGeometry'
 import { QUICK_SHELF_STYLES } from './styles'
+import { THEME_TOKENS } from './theme'
 import {
     DEFAULT_SIDEBAR_WIDTH,
     MAX_SIDEBAR_WIDTH,
@@ -61,7 +62,6 @@ interface AnimatedSortableOptions {
 export class CommandWorkbenchService {
     private terminals: BaseTerminalTabComponent<any>[] = []
     private sidebar: HTMLElement | null = null
-    private toggle: HTMLButtonElement | null = null
     private style: HTMLStyleElement | null = null
     private editing: EditingState | null = null
     private categoryEditing = false
@@ -167,22 +167,11 @@ export class CommandWorkbenchService {
             this.sidebar.className = 'quick-shelf'
             document.body.appendChild(this.sidebar)
         }
-        if (!this.toggle) {
-            this.toggle = document.createElement('button')
-            this.toggle.type = 'button'
-            this.toggle.className = 'quick-shelf-toggle'
-            this.toggle.innerHTML = '<span>命令工作台</span>'
-            this.toggle.title = '打开命令工作台'
-            this.toggle.addEventListener('click', () => this.updateModel(model => {
-                model.sidebarOpen = true
-            }))
-            document.body.appendChild(this.toggle)
-        }
         this.render()
     }
 
     private render (): void {
-        if (!this.sidebar || !this.toggle || !this.config.store) {
+        if (!this.sidebar || !this.config.store) {
             return
         }
         this.closeContextMenu()
@@ -191,7 +180,6 @@ export class CommandWorkbenchService {
         const model = this.getModel()
         this.sidebar.style.setProperty('--shelf-width', `${model.sidebarWidth}px`)
         this.sidebar.style.display = model.enabled && model.sidebarOpen ? 'flex' : 'none'
-        this.toggle.style.display = model.enabled && !model.sidebarOpen ? 'flex' : 'none'
         this.applyDockState(model)
         this.sidebar.innerHTML = ''
 
@@ -215,6 +203,17 @@ export class CommandWorkbenchService {
         )
         this.sidebar.appendChild(body)
         this.renderEditorModal(model)
+    }
+
+    openSidebar (): void {
+        const model = this.getModel()
+        model.sidebarOpen = !model.sidebarOpen
+        this.writeModelToConfig(model)
+        void this.config.save()
+        this.render()
+        if (!model.sidebarOpen) {
+            queueMicrotask(() => this.focusTerminal())
+        }
     }
 
     private createHeader (): HTMLElement {
@@ -1869,7 +1868,7 @@ export class CommandWorkbenchService {
             return
         }
         this.style = document.createElement('style')
-        this.style.textContent = QUICK_SHELF_STYLES
+        this.style.textContent = THEME_TOKENS + QUICK_SHELF_STYLES
         document.head.appendChild(this.style)
     }
 }
