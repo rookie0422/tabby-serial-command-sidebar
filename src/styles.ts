@@ -169,25 +169,29 @@ export const QUICK_SHELF_STYLES = `
     .quick-shelf__quick-card {
         position: relative; min-width: 0; overflow: hidden;
         border: 1px solid color-mix(in srgb, var(--item-color) 45%, var(--qb-bg-mid));
-        border-radius: 8px; background: var(--qb-bg); cursor: grab;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--item-color) 10%, var(--qb-bg));
+        cursor: grab;
         user-select: none; -webkit-user-select: none;
     }
     .quick-shelf__quick-card.is-send {
         border-color: color-mix(in srgb, var(--item-color) 70%, var(--qb-warning));
-        background: var(--qb-bg-mid);
+        background: color-mix(in srgb, var(--item-color) 12%, var(--qb-bg-mid));
     }
     .quick-shelf__quick-card.is-dangerous {
         border-color: var(--qb-danger);
+        background: color-mix(in srgb, var(--qb-danger) 8%, var(--qb-bg));
         box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--qb-danger) 25%, transparent);
     }
     .quick-shelf__quick-execute {
         display: flex; width: 100%; min-height: 38px; padding: 4px 6px;
         align-items: center; justify-content: center; flex-direction: column; gap: 1px;
         border: 0; color: var(--qb-fg-emphasis); background: transparent; cursor: pointer;
-        text-align: center; font-size: 11px; font-weight: 700; line-height: 1.2;
+        text-align: center; font-weight: 700; line-height: 1.2;
     }
     .quick-shelf__quick-label {
         display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        font-size: 12px;
     }
     .quick-shelf__quick-mode {
         color: var(--qb-fg-muted); font-size: 9px; font-weight: 600;

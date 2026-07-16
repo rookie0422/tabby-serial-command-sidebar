@@ -12,7 +12,7 @@
  */
 
 export const THEME_TOKENS = `
-    .quick-shelf {
+    body {
         /* ── Background scale (deepest → lightest) ── */
         --qb-bg-deep:    var(--theme-bg-less-2,  #0b1424);
         --qb-bg:         var(--theme-bg-less,     #111b2c);
@@ -32,7 +32,7 @@ export const THEME_TOKENS = `
         --qb-success:      var(--theme-success,    #22c55e);
         --qb-success-fg:   var(--theme-success-fg, #052e16);
         --qb-danger:       var(--theme-danger,     #ef4444);
-        --qb-danger-fg:    var(--theme-danger-fg,  #fee2e2);
+        --qb-danger-fg:    #f87171;
         --qb-warning:      var(--theme-warning,    #f59e0b);
         --qb-warning-fg:   var(--theme-warning-fg, #fef3c7);
         --qb-info:         var(--theme-info,       #0ea5e9);
@@ -48,7 +48,8 @@ export const THEME_TOKENS = `
         --qb-shadow-menu: 0 16px 40px rgba(0, 0, 0, .52);
 
         /* ── Misc ── */
-        --qb-danger-bg:   rgba(127, 29, 29, .55);
+        --qb-danger-bg:        rgba(127, 29, 29, .55);
+        --qb-danger-hover-bg:  rgba(127, 29, 29, .55);
         --qb-status-ok-bg:    #166534;
         --qb-status-ok-fg:    #dcfce7;
         --qb-status-error-bg: #991b1b;

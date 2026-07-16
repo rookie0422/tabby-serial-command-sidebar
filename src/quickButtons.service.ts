@@ -1715,6 +1715,63 @@ export class CommandWorkbenchService {
         this.render()
     }
 
+    private async showConfirm (
+        title: string,
+        message: string,
+        confirmLabel = '确认',
+        danger = false,
+    ): Promise<boolean> {
+        return new Promise(resolve => {
+            const backdrop = document.createElement('div')
+            backdrop.className = 'quick-shelf__modal-backdrop'
+            const dialog = document.createElement('div')
+            dialog.className = 'quick-shelf__modal'
+            dialog.setAttribute('role', 'alertdialog')
+            dialog.setAttribute('aria-modal', 'true')
+            dialog.style.width = 'min(380px, calc(100vw - 32px))'
+
+            const header = document.createElement('header')
+            header.className = 'quick-shelf__modal-header'
+            const heading = document.createElement('strong')
+            heading.textContent = title
+            const close = this.iconButton('×', '取消', () => finish(false))
+            header.append(heading, close)
+
+            const body = document.createElement('div')
+            body.className = 'quick-shelf__modal-body'
+            const text = document.createElement('p')
+            text.style.cssText = 'margin:0; font-size:13px; line-height:1.55;'
+            text.textContent = message
+            body.appendChild(text)
+
+            const finish = (value: boolean): void => {
+                backdrop.remove()
+                resolve(value)
+            }
+
+            const actions = this.actions(
+                this.button('取消', () => finish(false)),
+                this.button(confirmLabel, () => finish(true), danger ? 'danger' : 'primary'),
+            )
+            actions.style.justifyContent = 'space-between'
+            body.appendChild(actions)
+            dialog.append(header, body)
+            backdrop.appendChild(dialog)
+            backdrop.addEventListener('pointerdown', event => {
+                if (event.target === backdrop) {
+                    finish(false)
+                }
+            })
+            document.body.appendChild(backdrop)
+            queueMicrotask(() => {
+                const btn = dialog.querySelector<HTMLButtonElement>(
+                    `.quick-shelf__button.is-${danger ? 'danger' : 'primary'}`,
+                )
+                btn?.focus()
+            })
+        })
+    }
+
     private removeCategory (categoryId: string): void {
         const model = this.getModel()
         if (model.categories.length === 1) {
@@ -1722,15 +1779,22 @@ export class CommandWorkbenchService {
             return
         }
         const category = model.categories.find(candidate => candidate.id === categoryId)
-        if (!window.confirm(`删除分类“${category?.name || ''}”及其中全部内容？`)) {
-            return
-        }
-        this.updateModel(next => {
-            next.categories = next.categories.filter(candidate => candidate.id !== categoryId)
-            next.activeCategoryId = next.categories[0].id
+        void this.showConfirm(
+            '删除分类',
+            `确定删除分类「${category?.name || ''}」及其中全部内容？此操作不可撤销。`,
+            '删除',
+            true,
+        ).then(confirmed => {
+            if (!confirmed) {
+                return
+            }
+            this.updateModel(next => {
+                next.categories = next.categories.filter(candidate => candidate.id !== categoryId)
+                next.activeCategoryId = next.categories[0].id
+            })
+            this.categoryEditing = false
+            this.editing = null
         })
-        this.categoryEditing = false
-        this.editing = null
     }
 
     private addItem (categoryId: string, kind: ItemKind): void {
@@ -1761,16 +1825,30 @@ export class CommandWorkbenchService {
     }
 
     private removeItem (categoryId: string, id: string, kind: ItemKind): void {
-        this.updateCategory(categoryId, category => {
-            if (kind === 'quick') {
-                category.quickButtons = category.quickButtons.filter(item => item.id !== id)
-            } else {
-                category.commonCommands = category.commonCommands.filter(item => item.id !== id)
+        const category = this.getModel().categories.find(c => c.id === categoryId)
+        const item = kind === 'quick'
+            ? category?.quickButtons.find(i => i.id === id)
+            : category?.commonCommands.find(i => i.id === id)
+        void this.showConfirm(
+            '删除条目',
+            `确定删除「${item?.name || ''}」？此操作不可撤销。`,
+            '删除',
+            true,
+        ).then(confirmed => {
+            if (!confirmed) {
+                return
+            }
+            this.updateCategory(categoryId, category => {
+                if (kind === 'quick') {
+                    category.quickButtons = category.quickButtons.filter(item => item.id !== id)
+                } else {
+                    category.commonCommands = category.commonCommands.filter(item => item.id !== id)
+                }
+            })
+            if (this.editing?.id === id) {
+                this.editing = null
             }
         })
-        if (this.editing?.id === id) {
-            this.editing = null
-        }
     }
 
     private startEdit (categoryId: string, id: string, kind: ItemKind): void {
