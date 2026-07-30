@@ -75,6 +75,7 @@ export class CommandWorkbenchService {
     private scratchSaveTimer: any = null
     private resizeSaveTimer: any = null
     private layoutRefreshFrame: number | null = null
+    private dockedContentContainer: HTMLElement | null = null
     private parameterModal: HTMLElement | null = null
     private parameterHistory: Record<string, string> = {}
     private sequenceRunning = false
@@ -1311,6 +1312,7 @@ export class CommandWorkbenchService {
             this.applyDockWidth(model.sidebarWidth)
         } else {
             document.body.style.removeProperty('--command-workbench-width')
+            this.clearContentResize()
         }
         this.scheduleLayoutRefresh()
     }
@@ -1324,6 +1326,58 @@ export class CommandWorkbenchService {
         const clamped = this.clampWidth(width, this.getMaxDockWidth())
         this.sidebar?.style.setProperty('--shelf-width', `${clamped}px`)
         document.body.style.setProperty('--command-workbench-width', `${clamped}px`)
+        this.resizeContentContainer(clamped)
+    }
+
+    private resizeContentContainer (width: number): void {
+        const clamped = this.clampWidth(width, this.getMaxDockWidth())
+        const value = `calc(100vw - ${clamped}px)`
+
+        if (!this.dockedContentContainer || !document.contains(this.dockedContentContainer)) {
+            this.dockedContentContainer = this.findContentContainer()
+        }
+        if (!this.dockedContentContainer) {
+            return
+        }
+        this.dockedContentContainer.style.width = value
+        this.dockedContentContainer.style.maxWidth = value
+    }
+
+    private findContentContainer (): HTMLElement | null {
+        // Strategy 1: Navigate from the active terminal's DOM element (most reliable)
+        const terminal = this.findActiveTerminal()
+        if (terminal?.element?.nativeElement) {
+            let el: HTMLElement = terminal.element.nativeElement as HTMLElement
+            while (el && el.tagName !== 'APP-ROOT' && el !== document.body) {
+                if (el.classList.contains('content')) {
+                    return el
+                }
+                el = el.parentElement!
+            }
+        }
+
+        // Strategy 2: Find tab-body/split-tab and use closest('.content')
+        const tabBody = document.querySelector('tab-body, split-tab')
+        if (tabBody) {
+            const content = tabBody.closest<HTMLElement>('.content')
+            if (content) return content
+        }
+
+        // Strategy 3: Find .content-tab element's parent
+        const contentTab = document.querySelector('.content-tab')
+        if (contentTab?.parentElement) {
+            return contentTab.parentElement as HTMLElement
+        }
+
+        return null
+    }
+
+    private clearContentResize (): void {
+        if (this.dockedContentContainer && document.contains(this.dockedContentContainer)) {
+            this.dockedContentContainer.style.removeProperty('width')
+            this.dockedContentContainer.style.removeProperty('max-width')
+        }
+        this.dockedContentContainer = null
     }
 
     private getMaxDockWidth (): number {
