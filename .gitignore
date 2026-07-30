@@ -10,3 +10,4 @@ Thumbs.db
 .vscode/
 data/
 .understand-anything/
+package-lock.json
